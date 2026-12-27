@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>До Нового года осталось...</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    font-family: 'Segoe UI', 'Comic Sans MS', system-ui, sans-serif;
+    background: linear-gradient(160deg, #0b1a3a 0%, #1b2a6b 40%, #3b1d5e 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    padding: 20px;
+    text-align: center;
+  }
+
+  /* Снежинки */
+  .snowflake {
+    position: fixed;
+    top: -10px;
+    color: #fff;
+    font-size: 1.5em;
+    opacity: 0.8;
+    animation: fall linear infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(360deg); }
+  }
+
+  .content { position: relative; z-index: 2; max-width: 900px; width: 100%; }
+
+  h1 {
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    margin-bottom: 10px;
+    text-shadow: 0 0 20px rgba(255, 215, 0, .6);
+    background: linear-gradient(90deg, #ffd700, #ff6b9d, #7bed9f);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: glow 3s ease-in-out infinite alternate;
+  }
+  @keyframes glow {
+    from { filter: drop-shadow(0 0 5px rgba(255,215,0,.5)); }
+    to   { filter: drop-shadow(0 0 25px rgba(255,107,157,.8)); }
+  }
+
+  .subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    opacity: .85;
+    margin-bottom: 40px;
+  }
+
+  .countdown {
+    display: flex;
+    justify-content: center;
+    gap: clamp(10px, 3vw, 30px);
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+
+  .box {
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.25);
+    border-radius: 20px;
+    padding: clamp(12px, 3vw, 25px) clamp(15px, 4vw, 35px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0,0,0,.3);
+    min-width: clamp(70px, 18vw, 120px);
+    transition: transform .3s;
+  }
+  .box:hover { transform: translateY(-5px) scale(1.05); }
+
+  .num {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 800;
+    color: #ffd700;
+    text-shadow: 0 0 15px rgba(255,215,0,.6);
+    line-height: 1;
+  }
+  .label {
+    font-size: clamp(.75rem, 2vw, 1rem);
+    margin-top: 8px;
+    opacity: .8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Семейный блок */
+  .family {
+    background: rgba(255,255,255,0.07);
+    border-radius: 20px;
+    padding: 25px;
+    margin-top: 20px;
+    border: 1px dashed rgba(255,255,255,0.3);
+  }
+  .family h2 {
+    font-size: clamp(1.1rem, 3vw, 1.6rem);
+    margin-bottom: 15px;
+    color: #7bed9f;
+  }
+  .members {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .member {
+    background: linear-gradient(135deg, #ff6b9d, #c44569);
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: clamp(.9rem, 2vw, 1.1rem);
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(196,69,105,.5);
+    transition: transform .2s;
+  }
+  .member:hover { transform: scale(1.1) rotate(-2deg); }
+
+  .tree {
+    font-size: 3rem;
+    margin-bottom: 10px;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="content">
+  <div class="tree">🎄</div>
+  <h1>До Нового года осталось...</h1>
+  <p class="subtitle" id="yearText"></p>
+
+  <div class="countdown">
+    <div class="box"><div class="num" id="days">0</div><div class="label" id="daysLabel">Дней</div></div>
+    <div class="box"><div class="num" id="hours">0</div><div class="label" id="hoursLabel">Часов</div></div>
+    <div class="box"><div class="num" id="minutes">0</div><div class="label" id="minutesLabel">Минут</div></div>
+    <div class="box"><div class="num" id="seconds">0</div><div class="label" id="secondsLabel">Секунд</div></div>
+  </div>
+
+  <div class="family">
+    <h2>🎁 В нашей семье празднуют:</h2>
+    <div class="members" id="members"></div>
+  </div>
+</div>
+
+<script>
+  // ✏️ РЕДАКТИРУЙ ЗДЕСЬ — имена членов семьи
+  const familyMembers = ["Мама", "Папа", "Я", "Саша", "Коля"];
+
+  // Отрисовка имён
+  const membersEl = document.getElementById('members');
+  familyMembers.forEach(name => {
+    const el = document.createElement('div');
+    el.className = 'member';
+    el.textContent = name;
+    membersEl.appendChild(el);
+  });
+
+  // Правильное склонение русских слов
+  // forms = [1, 2-4, 5+]  например ['день', 'дня', 'дней']
+  function plural(n, forms) {
+    const n10  = n % 10;
+    const n100 = n % 100;
+    if (n10 === 1 && n100 !== 11)              return forms[0];
+    if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return forms[1];
+    return forms[2];
+  }
+
+  // Определяем дату следующего Нового года
+  function getNextNewYear() {
+    const now = new Date();
+    const next = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+    const thisYearNY = new Date(now.getFullYear(), 0, 1, 0, 0, 0);
+    return now < thisYearNY ? thisYearNY : next;
+  }
+
+  const target = getNextNewYear();
+  document.getElementById('yearText').textContent = `🎅 Новый ${target.getFullYear()} год`;
+
+  function update() {
+    const now = new Date();
+    let diff = target - now;
+
+    if (diff <= 0) {
+      document.querySelector('h1').textContent = '🎉 С Новым годом! 🎉';
+      document.querySelector('.countdown').style.display = 'none';
+      return;
+    }
+
+    const days    = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours   = Math.floor(diff / (1000 * 60 * 60) % 24);
+    const minutes = Math.floor(diff / (1000 * 60) % 60);
+    const seconds = Math.floor(diff / 1000 % 60);
+
+    document.getElementById('days').textContent    = days;
+    document.getElementById('hours').textContent   = String(hours).padStart(2, '0');
+    document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+    document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+
+    // Склоняем подписи
+    document.getElementById('daysLabel').textContent    = plural(days,    ['День',  'Дня',  'Дней']);
+    document.getElementById('hoursLabel').textContent   = plural(hours,   ['Час',   'Часа', 'Часов']);
+    document.getElementById('minutesLabel').textContent = plural(minutes, ['Минута','Минуты','Минут']);
+    document.getElementById('secondsLabel').textContent = plural(seconds, ['Секунда','Секунды','Секунд']);
+  }
+  update();
+  setInterval(update, 1000);
+
+  // ❄️ Снежинки
+  function createSnowflake() {
+    const flake = document.createElement('div');
+    flake.className = 'snowflake';
+    flake.textContent = ['❄', '❅', '❆', '•'][Math.floor(Math.random() * 4)];
+    flake.style.left = Math.random() * 100 + 'vw';
+    flake.style.fontSize = (Math.random() * 1.5 + 0.8) + 'em';
+    flake.style.animationDuration = (Math.random() * 6 + 5) + 's';
+    flake.style.opacity = Math.random() * 0.6 + 0.3;
+    document.body.appendChild(flake);
+    setTimeout(() => flake.remove(), 12000);
+  }
+  setInterval(createSnowflake, 250);
+  for (let i = 0; i < 30; i++) createSnowflake();
+</script>
+
+</body>
+</html>
